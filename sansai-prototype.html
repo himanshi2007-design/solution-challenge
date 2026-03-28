@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SansAI Mobile App - Image Upload Version</title>
+
+<style>
+body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:linear-gradient(135deg,#e8f5e9,#ffffff);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.phone{
+    width:360px;
+    height:720px;
+    background:white;
+    border-radius:32px;
+    overflow:hidden;
+    box-shadow:0 0 40px rgba(0,0,0,0.25);
+    position:relative;
+}
+
+.header{
+    background:linear-gradient(135deg,#16a34a,#22c55e);
+    padding:18px;
+    text-align:center;
+    color:white;
+    font-weight:bold;
+    font-size:18px;
+}
+
+.screen{
+    padding:16px;
+    height:620px;
+    overflow-y:auto;
+    display:none;
+    color:#065f46;
+}
+
+.active{display:block;}
+
+.card{
+    background:white;
+    padding:14px;
+    border-radius:18px;
+    margin-bottom:14px;
+    box-shadow:0 4px 14px rgba(0,0,0,0.08);
+}
+
+.aqi-card{
+    background:linear-gradient(135deg,#bbf7d0,#dcfce7);
+    text-align:center;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.monster-bar{
+    height:16px;
+    background:linear-gradient(90deg,#ef4444,#dc2626);
+    border-radius:12px;
+    margin-top:10px;
+    width:100%;
+    transition:0.6s ease;
+}
+
+button{
+    width:100%;
+    padding:13px;
+    border:none;
+    border-radius:16px;
+    background:linear-gradient(135deg,#16a34a,#22c55e);
+    color:white;
+    font-weight:bold;
+    margin-top:10px;
+    font-size:15px;
+    cursor:pointer;
+}
+
+.result{
+    display:none;
+    background:#dcfce7;
+    padding:14px;
+    border-radius:16px;
+    margin-top:12px;
+    font-size:14px;
+}
+
+.upload-preview{
+    width:100%;
+    height:180px;
+    border-radius:14px;
+    object-fit:cover;
+    margin-top:10px;
+    display:none;
+}
+
+.file-input{
+    margin-top:10px;
+}
+
+.navbar{
+    position:absolute;
+    bottom:0;
+    width:100%;
+    background:white;
+    display:flex;
+    justify-content:space-around;
+    padding:12px 0;
+    border-top:1px solid #e5e7eb;
+}
+
+.navbar div{
+    color:#16a34a;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+
+<div class="header">SansAI - Pollution Warrior</div>
+
+<!-- HOME SCREEN -->
+<div class="screen active" id="home">
+
+<div class="card aqi-card">
+Live AQI: 182 (Unhealthy)
+</div>
+
+<div class="card">
+<b>Level 3 - Pollution Warrior</b><br>
+Credits: ₹<span id="credits">320</span> | Reports: <span id="reports">8</span>
+</div>
+
+<div class="card">
+<b>Ward 23 Pollution Monster</b>
+<div class="monster-bar" id="monsterBar"></div>
+</div>
+
+<div class="card">
+<b>Upload Pollution Photo</b>
+<input type="file" accept="image/*" class="file-input" onchange="previewImage(event)">
+<img id="preview" class="upload-preview">
+<button onclick="reportPollution()">Verify Image</button>
+</div>
+
+<div class="result" id="result">
+AI is verifying the image...
+</div>
+
+</div>
+
+<!-- REWARDS -->
+<div class="screen" id="rewards">
+<div class="card">
+<b>Your Reward Wallet</b><br><br>
+Metro Credits: ₹120<br>
+Tree Plantation Points: 60<br>
+Government Reward Points: 40
+</div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="screen" id="leaderboard">
+<div class="card">
+<b>Top Pollution Warriors Today</b><br><br>
+1. Rahul - 120 pts<br>
+2. Sneha - 95 pts<br>
+3. You - 80 pts
+</div>
+</div>
+
+<!-- PROFILE -->
+<div class="screen" id="profile">
+<div class="card" style="text-align:center;">
+<b>Pollution Warrior</b><br>
+Level 3 Citizen<br><br>
+Total Reports: 8<br>
+Trees Planted: 4<br>
+Rewards Earned: ₹320
+</div>
+</div>
+
+<!-- NAVBAR -->
+<div class="navbar">
+<div onclick="showScreen('home')">Home</div>
+<div onclick="showScreen('rewards')">Rewards</div>
+<div onclick="showScreen('leaderboard')">Leaders</div>
+<div onclick="showScreen('profile')">Profile</div>
+</div>
+
+</div>
+
+<script>
+let monster = 100;
+let credits = 320;
+let reports = 8;
+
+function previewImage(event){
+    const reader = new FileReader();
+    reader.onload = function(){
+        const output = document.getElementById('preview');
+        output.src = reader.result;
+        output.style.display = 'block';
+    }
+    reader.readAsDataURL(event.target.files[0]);
+}
+
+function reportPollution(){
+    document.getElementById("result").style.display="block";
+    document.getElementById("result").innerHTML="AI is verifying the image...";
+
+    setTimeout(()=>{
+        monster -= 15;
+        credits += 40;
+        reports += 1;
+
+        document.getElementById("monsterBar").style.width = monster + "%";
+        document.getElementById("credits").innerText = credits;
+        document.getElementById("reports").innerText = reports;
+
+        document.getElementById("result").innerHTML =
+        "Garbage Burning Detected<br>Reward Earned: ₹40 Credits<br>Monster Health Reduced!";
+    },2000);
+}
+
+function showScreen(screen){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screen).classList.add('active');
+}
+</script>
+
+</body>
+</html>
