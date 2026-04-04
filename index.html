@@ -123,6 +123,7 @@ button{
     justify-content:space-around;
     padding:12px 0;
     border-top:1px solid #e5e7eb;
+    font-weight: bolder;
 }
 
 .navbar div{
@@ -130,6 +131,9 @@ button{
     font-size:12px;
     font-weight:600;
     cursor:pointer;
+    
+    font-size: larger;
+
 }
 
 
@@ -148,8 +152,8 @@ button{
 /* Chatbot Button */
 #chatbotBtn{
     position:fixed;
-    bottom:20px;
-    right:20px;
+    bottom:45px;
+    right:25px;
     width:60px;
     height:60px;
     background:#16a34a;
@@ -167,7 +171,7 @@ button{
 /* Chatbot Popup */
 #chatbotPopup{
     position:fixed;
-    bottom:90px;
+    bottom:80px;
     right:20px;
     width:320px;
     height:450px;
@@ -226,10 +230,14 @@ input[type="file"]{
 }
 
 button{
-    background:#16a34a;
+    background:#16a318;
     color:white;
     border:none;
     padding:8px;
+    width: 15rem;
+    margin-left: 35px;
+   
+
 }
 
 /* 📱 Mobile Devices (small screens) */
@@ -302,8 +310,12 @@ Reduce the red line
 </div>
 
 <div class="card">
-<b>Level 3 - Pollution Warrior</b><br>
-Credits: ₹<span id="credits">320</span> | Reports: <span id="reports">8</span>
+<b>Reduce the red line by uploading the images by name:<br><br>
+    <p>Pollution warrior: "pollution","garbage","waste","smoke","dirty".</p>
+    <p>Green warrior: "tree","plant","plantation","sapling","green".</p>
+    <p>Clean warrior: "clean","cleaning","washing","sweeping","swachh".</p>
+</b><br>
+
 </div>
 
 <div class="card">
@@ -312,9 +324,9 @@ Credits: ₹<span id="credits">320</span> | Reports: <span id="reports">8</span>
 </div>
 
 <div class="card">
-<b>Upload the image of pollution reduced by you</b>
+<b>Upload the image of pollution reduced by you</b><br>
 <input type="file" accept="image/*" class="file-input" onchange="previewImage(event)">
-<img id="preview" class="upload-preview">
+<img id="preview" class="upload-preview"><br>
 <button onclick="reportPollution()">Verify Image</button>
 </div>
 
@@ -342,9 +354,8 @@ Cleanliness Points: <span id="r_clean">0</span>
 <div class="card">
 <b>Top Pollution Warriors Today</b><br><br>
 
-1. Rahul - 120 pts<br>
-2. Sneha - 95 pts<br>
-3. You - <span id="yourScore">0</span> pts
+
+1. You - <span id="yourScore">0</span> pts
 
 </div>
 </div>
@@ -416,7 +427,7 @@ function previewImage(event){
 }
 
 function reportPollution(){
-    const fileInput = document.querySelector('.file-input');
+const fileInput = document.querySelector('.file-input');
     const resultBox = document.getElementById("result");
 
     if(fileInput.files.length === 0){
@@ -428,34 +439,35 @@ function reportPollution(){
     resultBox.style.display = "block";
     resultBox.innerHTML = "AI is verifying the image...";
 
-    const fileName = fileInput.files[0].name.toLowerCase();
+    const fileName = fileInput.files[0].name.toLowerCase().trim();
 
     const pollutionKeywords = ["pollution","garbage","waste","smoke","dirty"];
     const treeKeywords = ["tree","plant","plantation","sapling","green"];
     const cleaningKeywords = ["clean","cleaning","washing","sweeping","swachh"];
 
     setTimeout(()=>{
-let reward = 0;
-let message = "";
 
-if (pollutionKeywords.some(word => fileName.includes(word))) {
-    reward = 4;
-    message = "🗑️ Garbage Pollution Reduced!";
-} 
-else if (treeKeywords.some(word => fileName.includes(word))) {
-    reward = 2;
-    treePoints += 1;   // ✅ working
-    message = "🌱 Tree Plantation Detected!";
-} 
-else if (cleaningKeywords.some(word => fileName.includes(word))) {
-    reward = 5;
-    cleanPoints += 1;   // 🔥 FIXED (this was missing earlier or not updating UI)
-    message = "🧹 Cleanliness Activity Detected!";
-} 
-else {
-    reward = 0;
-    message = "❌ No valid environmental activity detected!";
-}
+        let reward = 0;
+        let message = "";
+
+        if (pollutionKeywords.some(word => fileName.includes(word))) {
+            reward = 4;
+            message = "🗑️ Garbage Pollution Reduced!";
+        } 
+        else if (treeKeywords.some(word => fileName.includes(word))) {
+            reward = 2;
+            treePoints += 1;
+            message = "🌱 Tree Plantation Detected!";
+        } 
+        else if (cleaningKeywords.some(word => fileName.includes(word))) {
+            reward = 5;
+            cleanPoints += 1;
+            message = "🧹 Cleanliness Activity Detected!";
+        } 
+        else {
+            reward = 0;
+            message = "❌ No valid environmental activity detected!";
+        }
 
         if(reward > 0){
             monster -= 10;
@@ -464,19 +476,23 @@ else {
             totalScore += reward;
 
             document.getElementById("monsterBar").style.width = monster + "%";
-            document.getElementById("credits").innerText = credits;
-            document.getElementById("reports").innerText = reports;
         }
 
+        // ✅ MOVE METRO CALCULATION HERE
+        metroCredits = Math.floor(totalScore / 10);
+
+        // ✅ UPDATE UI
         resultBox.innerHTML = `
             ${message}<br>
-            Reward Earned: ₹${reward} Credits
+            Reward Earned: ${reward} points
         `;
 
+        // ✅ UPDATE EVERYTHING
         updateProfile();
         updateLeaderboard();
+        updateRewards();
 
-    },2000);
+    },1500);
 
     // Convert points → metro credits
 let earnedMetro = Math.floor(totalScore / 10);
