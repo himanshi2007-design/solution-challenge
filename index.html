@@ -16,8 +16,9 @@ body{
     height:100vh;
 }
 
+
 .phone{
-    width:360px;
+    width:760px;
     height:720px;
     background:white;
     border-radius:32px;
@@ -122,6 +123,92 @@ button{
     cursor:pointer;
 }
 
+/* Chatbot Button */
+#chatbotBtn{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    width:60px;
+    height:60px;
+    background:#16a34a;
+    color:white;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:24px;
+    cursor:pointer;
+    box-shadow:0 4px 15px rgba(0,0,0,0.3);
+    z-index:999;
+}
+
+/* Chatbot Popup */
+#chatbotPopup{
+    position:fixed;
+    bottom:90px;
+    right:20px;
+    width:320px;
+    height:450px;
+    background:white;
+    border-radius:16px;
+    box-shadow:0 0 25px rgba(0,0,0,0.3);
+    display:none;
+    flex-direction:column;
+    overflow:hidden;
+    z-index:999;
+}
+
+/* Header */
+.chat-header{
+    background:#16a34a;
+    color:white;
+    padding:10px;
+    display:flex;
+    justify-content:space-between;
+    font-weight:bold;
+}
+
+/* Chatbox */
+.chat-box{
+    padding:10px;
+    flex:1;
+    overflow-y:auto;
+}
+
+/* Messages */
+.message{
+    margin:6px 0;
+    padding:8px;
+    border-radius:8px;
+    max-width:80%;
+}
+
+.user{
+    background:#16a34a;
+    color:white;
+    margin-left:auto;
+}
+
+.bot{
+    background:#dcfce7;
+}
+
+/* Input */
+.input-area{
+    display:flex;
+    border-top:1px solid #ccc;
+}
+
+input[type="file"]{
+    flex:1;
+}
+
+button{
+    background:#16a34a;
+    color:white;
+    border:none;
+    padding:8px;
+}
 </style>
 </head>
 
@@ -135,7 +222,7 @@ button{
 <div class="screen active" id="home">
 
 <div class="card aqi-card">
-Live AQI: 182 (Unhealthy)
+Reduce the red line
 </div>
 
 <div class="card">
@@ -149,14 +236,14 @@ Credits: ₹<span id="credits">320</span> | Reports: <span id="reports">8</span>
 </div>
 
 <div class="card">
-<b>Upload Pollution Photo</b>
+<b>Upload the image of pollution reduced by you</b>
 <input type="file" accept="image/*" class="file-input" onchange="previewImage(event)">
 <img id="preview" class="upload-preview">
 <button onclick="reportPollution()">Verify Image</button>
 </div>
 
 <div class="result" id="result">
-AI is verifying the image...
+verifying the image...
 </div>
 
 </div>
@@ -165,9 +252,12 @@ AI is verifying the image...
 <div class="screen" id="rewards">
 <div class="card">
 <b>Your Reward Wallet</b><br><br>
-Metro Credits: ₹120<br>
-Tree Plantation Points: 60<br>
-Government Reward Points: 40
+
+Total Points: <span id="r_credits">0</span><br>
+Metro Credits: <span id="r_metro">0</span><br>
+Tree Plantation Points: <span id="r_tree">0</span><br>
+Cleanliness Points: <span id="r_clean">0</span>
+
 </div>
 </div>
 
@@ -175,9 +265,11 @@ Government Reward Points: 40
 <div class="screen" id="leaderboard">
 <div class="card">
 <b>Top Pollution Warriors Today</b><br><br>
+
 1. Rahul - 120 pts<br>
 2. Sneha - 95 pts<br>
-3. You - 80 pts
+3. You - <span id="yourScore">0</span> pts
+
 </div>
 </div>
 
@@ -186,9 +278,11 @@ Government Reward Points: 40
 <div class="card" style="text-align:center;">
 <b>Pollution Warrior</b><br>
 Level 3 Citizen<br><br>
-Total Reports: 8<br>
-Trees Planted: 4<br>
-Rewards Earned: ₹320
+Total Reports: <span id="p_reports">0</span><br>
+Trees Planted: <span id="p_trees">0</span><br>
+Clean Activities: <span id="p_clean">0</span><br>
+Rewards Earned: <span id="p_rewards">0</span>
+
 </div>
 </div>
 
@@ -202,11 +296,39 @@ Rewards Earned: ₹320
 
 </div>
 
+<!-- chatbot-->
+
+<!-- CHATBOT BUTTON -->
+<div id="chatbotBtn" onclick="toggleChatbot()">💬</div>
+
+<!-- CHATBOT POPUP -->
+<div id="chatbotPopup">
+
+  <div class="chat-header">
+    Eco Chatbot 🌱
+    <span onclick="toggleChatbot()" style="cursor:pointer;">✖</span>
+  </div>
+
+  <div class="chat-box" id="chatBox"></div>
+
+  <div class="input-area">
+    <input type="file" id="fileInput" accept="image/*">
+    <button onclick="sendFile()">Upload</button>
+  </div>
+
+</div>
+
+<!--javascript-->
 <script>
 let monster = 100;
-let credits = 320;
-let reports = 8;
+let credits = 0;
+let reports = 0;
 
+// NEW
+let treePoints = 0;
+let cleanPoints = 0;
+let totalScore = 0;
+let metroCredits = 0;   // NEW
 function previewImage(event){
     const reader = new FileReader();
     reader.onload = function(){
@@ -218,26 +340,198 @@ function previewImage(event){
 }
 
 function reportPollution(){
-    document.getElementById("result").style.display="block";
-    document.getElementById("result").innerHTML="AI is verifying the image...";
+    const fileInput = document.querySelector('.file-input');
+    const resultBox = document.getElementById("result");
+
+    if(fileInput.files.length === 0){
+        resultBox.style.display = "block";
+        resultBox.innerHTML = "❌ Please upload an image first!";
+        return;
+    }
+
+    resultBox.style.display = "block";
+    resultBox.innerHTML = "AI is verifying the image...";
+
+    const fileName = fileInput.files[0].name.toLowerCase();
+
+    const pollutionKeywords = ["pollution","garbage","waste","smoke","dirty"];
+    const treeKeywords = ["tree","plant","plantation","sapling","green"];
+    const cleaningKeywords = ["clean","cleaning","washing","sweeping","swachh"];
 
     setTimeout(()=>{
-        monster -= 15;
-        credits += 40;
-        reports += 1;
+let reward = 0;
+let message = "";
 
-        document.getElementById("monsterBar").style.width = monster + "%";
-        document.getElementById("credits").innerText = credits;
-        document.getElementById("reports").innerText = reports;
-
-        document.getElementById("result").innerHTML =
-        "Garbage Burning Detected<br>Reward Earned: ₹40 Credits<br>Monster Health Reduced!";
-    },2000);
+if (pollutionKeywords.some(word => fileName.includes(word))) {
+    reward = 4;
+    message = "🗑️ Garbage Pollution Reduced!";
+} 
+else if (treeKeywords.some(word => fileName.includes(word))) {
+    reward = 2;
+    treePoints += 1;   // ✅ working
+    message = "🌱 Tree Plantation Detected!";
+} 
+else if (cleaningKeywords.some(word => fileName.includes(word))) {
+    reward = 5;
+    cleanPoints += 1;   // 🔥 FIXED (this was missing earlier or not updating UI)
+    message = "🧹 Cleanliness Activity Detected!";
+} 
+else {
+    reward = 0;
+    message = "❌ No valid environmental activity detected!";
 }
+
+        if(reward > 0){
+            monster -= 10;
+            credits += reward;
+            reports += 1;
+            totalScore += reward;
+
+            document.getElementById("monsterBar").style.width = monster + "%";
+            document.getElementById("credits").innerText = credits;
+            document.getElementById("reports").innerText = reports;
+        }
+
+        resultBox.innerHTML = `
+            ${message}<br>
+            Reward Earned: ₹${reward} Credits
+        `;
+
+        updateProfile();
+        updateLeaderboard();
+
+    },2000);
+
+    // Convert points → metro credits
+let earnedMetro = Math.floor(totalScore / 10);
+
+// Only update if increased
+if(earnedMetro > metroCredits){
+    metroCredits = earnedMetro;
+}
+}
+
 
 function showScreen(screen){
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     document.getElementById(screen).classList.add('active');
+}
+
+function updateProfile(){
+    document.getElementById("p_reports").innerText = reports;
+    document.getElementById("p_trees").innerText = treePoints;
+    document.getElementById("p_clean").innerText = cleanPoints;
+    document.getElementById("p_rewards").innerText = credits;
+}
+
+function updateRewards(){
+    document.getElementById("r_credits").innerText = credits;
+    document.getElementById("r_tree").innerText = treePoints;
+    document.getElementById("r_clean").innerText = cleanPoints;
+
+    document.getElementById("r_metro").innerText = metroCredits; // 🔥 NEW
+}
+
+function updateLeaderboard(){
+    document.getElementById("yourScore").innerText = totalScore;
+}
+
+updateProfile();
+updateLeaderboard();
+updateRewards();   // 🔥 THIS WAS MISSING
+
+function showScreen(screen){
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(screen).classList.add('active');
+
+    // Always refresh UI
+    updateProfile();
+    updateLeaderboard();
+    updateRewards();
+}
+
+// Toggle chatbot
+function toggleChatbot(){
+    const popup = document.getElementById("chatbotPopup");
+    popup.style.display = popup.style.display === "flex" ? "none" : "flex";
+}
+
+// Chat system
+const chatBox = document.getElementById("chatBox");
+let totalPoints = 0;
+
+// Initial message
+setTimeout(()=>{
+    addBotMessage("Hello! 🌱 Upload a waste item image and earn points!");
+},500);
+
+// Add messages
+function addUserMessage(text){
+    const msg = document.createElement("div");
+    msg.className = "message user";
+    msg.innerText = text;
+    chatBox.appendChild(msg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function addBotMessage(text){
+    const msg = document.createElement("div");
+    msg.className = "message bot";
+    msg.innerText = text;
+    chatBox.appendChild(msg);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// Upload handling
+function sendFile(){
+    const fileInput = document.getElementById("fileInput");
+    const file = fileInput.files[0];
+
+    if(!file){
+        alert("Upload a file!");
+        return;
+    }
+
+    addUserMessage("Uploaded: " + file.name);
+
+    setTimeout(()=>{
+        const result = classifyWaste(file.name.toLowerCase());
+
+        addBotMessage(
+            result.message +
+            "\n✅ Points: " + result.points +
+            "\n💰 Total: " + totalPoints
+        );
+    },1000);
+}
+
+// Classification logic
+function classifyWaste(filename){
+    const recyclable = ["plastic","bottle","can","metal","glass","paper"];
+    const biodegradable = ["banana","peel","vegetable","fruit","leaves"];
+    const nonRecyclable = ["battery","electronics","diaper"];
+
+    for(let item of recyclable){
+        if(filename.includes(item)){
+            totalPoints += 10;
+            return {points:10, message:"Recyclable ♻️"};
+        }
+    }
+
+    for(let item of biodegradable){
+        if(filename.includes(item)){
+            totalPoints += 5;
+            return {points:5, message:"Biodegradable 🍃"};
+        }
+    }
+
+    for(let item of nonRecyclable){
+        if(filename.includes(item)){
+            return {points:0, message:"Non-Recyclable ❌"};
+        }
+    }
+
+    return {points:0, message:"Unknown ❓"};
 }
 </script>
 
