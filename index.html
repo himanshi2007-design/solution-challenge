@@ -25,6 +25,7 @@ body{
     overflow:hidden;
     box-shadow:0 0 40px rgba(0,0,0,0.25);
     position:relative;
+
 }
 
 .header{
@@ -208,6 +209,61 @@ button{
     color:white;
     border:none;
     padding:8px;
+}
+
+/* 📱 Mobile Devices (small screens) */
+@media (max-width: 480px){
+
+    .phone{
+        width:100%;
+        height:100vh;
+        border-radius:0;
+    }
+
+    body{
+        padding:0;
+        align-items:stretch;
+    }
+
+    .screen{
+        height:calc(100vh - 110px);
+    }
+
+    .navbar{
+        width:100%;
+        position:fixed;
+        bottom:0;
+    }
+}
+
+
+/* 📱 Tablets */
+@media (min-width: 481px) and (max-width: 768px){
+
+    .phone{
+        width:90%;
+        height:90vh;
+    }
+
+    .screen{
+        height:calc(90vh - 110px);
+    }
+}
+
+
+/* 💻 Laptops & Larger Screens */
+@media (min-width: 769px){
+
+    .phone{
+        width:360px;
+        height:720px;
+    }
+
+    body{
+        display:flex;
+        justify-content:center;
+        align-items:center;
+    }
 }
 </style>
 </head>
