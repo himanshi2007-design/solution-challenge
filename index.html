@@ -1,301 +1,108 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SansAI Mobile App - Image Upload Version</title>
+<title>SansAI 🌱 Pro UI</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet"></script>
 
 <style>
+
 body{
     margin:0;
-    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-    background:linear-gradient(135deg,#e8f5e9,#ffffff);
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    height:100vh;
+    font-family:'Segoe UI',sans-serif;
+    background:#ecfdf5;
 }
 
-
-
-    .phone{
-    width:100%;
-    height:100vh;
-    background:white;
-    overflow:hidden;
-    position:relative;
-}
-
-
+/* HEADER */
 .header{
     background:linear-gradient(135deg,#16a34a,#22c55e);
-    padding:18px;
+    color:white;
+    padding:20px;
+    font-size:20px;
+    text-align:center;
+    font-weight:bold;
+}
+
+/* SCREEN */
+.screen{display:none;padding:15px;}
+.active{display:block;}
+
+/* CARD */
+.card{
+    background:white;
+    padding:15px;
+    border-radius:20px;
+    margin-bottom:12px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.08);
+}
+
+/* STATS */
+.stats{
+    display:flex;
+    justify-content:space-between;
+}
+
+.stat{
+    flex:1;
+    margin:5px;
+    padding:12px;
+    border-radius:12px;
     text-align:center;
     color:white;
     font-weight:bold;
-    font-size:18px;
 }
 
-body{
-    margin:0;
-    padding:0;
-    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-    background:white;   /* remove gradient for clean full screen */
-}
+.green{background:#22c55e;}
+.blue{background:#3b82f6;}
+.orange{background:#f97316;}
 
-
-.screen{
-    padding:16px;
-    height:820px;
-    overflow-y:auto;
-    display:none;
-    color:#065f46;
-}
-
-.active{display:block;}
-
-.card{
-    background:white;
-    padding:14px;
-    border-radius:18px;
-    margin-bottom:14px;
-    box-shadow:0 4px 14px rgba(0,0,0,0.08);
-}
-
-.aqi-card{
-    background:linear-gradient(135deg,#bbf7d0,#dcfce7);
-    text-align:center;
-    font-size:18px;
-    font-weight:bold;
-}
-
-.monster-bar{
-    height:16px;
-    background:linear-gradient(90deg,#ef4444,#dc2626);
-    border-radius:12px;
-    margin-top:10px;
-    width:100%;
-    transition:0.6s ease;
-}
-
+/* BUTTON */
 button{
     width:100%;
-    padding:13px;
+    padding:12px;
     border:none;
-    border-radius:16px;
-    background:linear-gradient(135deg,#16a34a,#22c55e);
+    border-radius:14px;
+    background:#16a34a;
     color:white;
     font-weight:bold;
     margin-top:10px;
     font-size:15px;
-    cursor:pointer;
 }
 
-.result{
-    display:none;
-    background:#dcfce7;
-    padding:14px;
-    border-radius:16px;
-    margin-top:12px;
-    font-size:14px;
-}
-
-.upload-preview{
+/* INPUT */
+input{
     width:100%;
-    height:180px;
-    border-radius:14px;
-    object-fit:cover;
-    margin-top:10px;
-    display:none;
+    padding:10px;
+    margin-top:6px;
+    border-radius:10px;
+    border:1px solid #ddd;
 }
 
-.file-input{
-    margin-top:10px;
-}
-
+/* NAVBAR */
 .navbar{
     position:fixed;
-    bottom: 30px;
+    bottom:0;
     width:100%;
-    margin-bottom: 20px;
-    background:rgb(37, 156, 47);
+    background:white;
     display:flex;
     justify-content:space-around;
-    padding:12px 0;
-    border-top:1px solid #d7dbe4;
-    font-weight: bolder;
-    border-bottom: 1px solid #c4c7cf;
-    border-radius: 0.5%;
-    
-    
+    padding:10px 0;
+    box-shadow:0 -3px 10px rgba(0,0,0,0.1);
 }
 
 .navbar div{
-    background-color:#16a34a;
+    text-align:center;
     font-size:12px;
-    font-weight:600;
     cursor:pointer;
-    color: #e8f5e9;
-    font-size: larger;
-
 }
 
-
-@media (max-width: 480px){
-    .screen{
-        height:calc(100vh - 110px);
-        padding:12px;
-    }
-
-    .header{
-        font-size:16px;
-        padding:14px;
-    }
-}
-
-/* Chatbot Button */
-#chatbotBtn{
-    position:fixed;
-    bottom:155px;
-    right:25px;
-    width:60px;
-    height:60px;
-    background:#16a34a;
-    color:white;
-    border-radius:50%;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    font-size:24px;
-    cursor:pointer;
-    box-shadow:0 4px 15px rgba(0,0,0,0.3);
-    z-index:999;
-}
-
-/* Chatbot Popup */
-#chatbotPopup{
-    position:fixed;
-    bottom:80px;
-    right:20px;
-    width:320px;
-    height:450px;
-    background:white;
-    border-radius:16px;
-    box-shadow:0 0 25px rgba(0,0,0,0.3);
+/* IMAGE */
+#preview{
+    width:100%;
+    border-radius:12px;
+    margin-top:10px;
     display:none;
-    flex-direction:column;
-    overflow:hidden;
-    z-index:999;
-}
-
-/* Header */
-.chat-header{
-    background:#16a34a;
-    color:white;
-    padding:10px;
-    display:flex;
-    justify-content:space-between;
-    font-weight:bold;
-}
-
-/* Chatbox */
-.chat-box{
-    padding:10px;
-    flex:1;
-    overflow-y:auto;
-}
-
-/* Messages */
-.message{
-    margin:6px 0;
-    padding:8px;
-    border-radius:8px;
-    max-width:80%;
-}
-
-.user{
-    background:#16a34a;
-    color:white;
-    margin-left:auto;
-}
-
-.bot{
-    background:#dcfce7;
-}
-
-/* Input */
-.input-area{
-    display:flex;
-    border-top:1px solid #ccc;
-}
-
-input[type="file"]{
-    flex:1;
-}
-
-button{
-    background:#16a318;
-    color:white;
-    border:none;
-    padding:8px;
-    width: 15rem;
-    margin-left: 35px;
-   
-
-}
-
-/* 📱 Mobile Devices (small screens) */
-@media (max-width: 375px)and(max-height: 667px){
-    .screen{
-        width: 375px;
-        height: 667px;
-       font-size:16px;
-    }
-
-    .header{
-         width: 375px;
-        height: 667px;
-        font-size:16px;
-    }
-
-    #home{
-        width: 375px;
-        height: 667px;
-        font-size:16px;
-    }
-    .card{
-        width: 375px;
-        height: 667px;
-        font-size:16px;
-    }
-}
-
-@media (max-width: 375px)and(max-height: 667px){
-
-    .header{
-        font-size:16px;
-        padding:14px;
-    }
-
-    .card{
-        padding:12px;
-        border-radius:10px;
-    }
-
-    button{
-        font-size:15px;
-        padding:12px;
-    }
-
-    .navbar div{
-        font-size:12px;
-    }
-}
-
-
-html{
-    font-size:16px;
 }
 
 </style>
@@ -303,333 +110,234 @@ html{
 
 <body>
 
-<div class="phone">
+<div class="header">🌱 SansAI</div>
 
-<div class="header">SansAI - Pollution Warrior</div>
+<!-- LOGIN -->
+<div class="screen active" id="login">
+<div class="card">
+<h3>Welcome 👋</h3>
+<input id="name" placeholder="Name">
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="signup()">Sign Up</button>
+<button onclick="loginUser()">Login</button>
+</div>
+</div>
 
-<!-- HOME SCREEN -->
-<div class="screen active" id="home">
+<!-- HOME -->
+<div class="screen" id="home">
 
-<div class="card aqi-card">
-Reduce the red line
+<div class="card">
+<b id="userName"></b><br>
+Level: <span id="level"></span>
+</div>
+
+<div class="card stats">
+<div class="stat green">
+Points<br><span id="points"></span>
+</div>
+<div class="stat blue">
+Metro<br><span id="metro"></span>
+</div>
+<div class="stat orange">
+Badge<br><span id="badge"></span>
+</div>
 </div>
 
 <div class="card">
-<b>Reduce the red line by uploading the images by name:<br><br>
-    <p>Pollution warrior: "pollution","garbage","waste","smoke","dirty".</p>
-    <p>Green warrior: "tree","plant","plantation","sapling","green".</p>
-    <p>Clean warrior: "clean","cleaning","washing","sweeping","swachh".</p>
-</b><br>
-
+<input type="file" id="imageInput">
+<img id="preview">
+<button onclick="analyze()">Analyze Image</button>
+<p id="result"></p>
 </div>
 
-<div class="card">
-<b>Ward 23 Pollution Monster</b>
-<div class="monster-bar" id="monsterBar"></div>
-</div>
-
-<div class="card">
-<b>Upload the image of pollution reduced by you</b><br>
-<input type="file" accept="image/*" class="file-input" onchange="previewImage(event)">
-<img id="preview" class="upload-preview"><br>
-<button onclick="reportPollution()">Verify Image</button>
-</div>
-
-<div class="result" id="result">
-verifying the image...
-</div>
-
-</div>
-
-<!-- REWARDS -->
-<div class="screen" id="rewards">
-<div class="card">
-<b>Your Reward Wallet</b><br><br>
-
-Total Points: <span id="r_credits">0</span><br>
-Metro Credits: <span id="r_metro">0</span><br>
-Tree Plantation Points: <span id="r_tree">0</span><br>
-Cleanliness Points: <span id="r_clean">0</span>
-
-</div>
 </div>
 
 <!-- LEADERBOARD -->
 <div class="screen" id="leaderboard">
 <div class="card">
-<b>Top Pollution Warriors Today</b><br><br>
-
-
-1. You - <span id="yourScore">0</span> pts
-
+<h3>🏆 Leaderboard</h3>
+<div id="leaderList"></div>
 </div>
 </div>
 
 <!-- PROFILE -->
 <div class="screen" id="profile">
-<div class="card" style="text-align:center;">
-<b>Pollution Warrior</b><br>
-Level 3 Citizen<br><br>
-Total Reports: <span id="p_reports">0</span><br>
-Trees Planted: <span id="p_trees">0</span><br>
-Clean Activities: <span id="p_clean">0</span><br>
-Rewards Earned: <span id="p_rewards">0</span>
+<div class="card">
+<h3>👤 Profile</h3>
+Name: <span id="p_name"></span><br>
+Reports: <span id="p_reports"></span><br>
+Points: <span id="p_points"></span><br>
+Level: <span id="p_level"></span><br><br>
 
+<button onclick="logout()">Logout</button>
+<button onclick="switchAccount()">Switch</button>
 </div>
 </div>
 
 <!-- NAVBAR -->
-<div class="navbar">
-<div onclick="showScreen('home')">Home</div>
-<div onclick="showScreen('rewards')">Rewards</div>
-<div onclick="showScreen('leaderboard')">Leaders</div>
-<div onclick="showScreen('profile')">Profile</div>
+<div class="navbar" id="nav" style="display:none;">
+<div onclick="show('home')">🏠<br>Home</div>
+<div onclick="show('leaderboard')">🏆<br>Leaders</div>
+<div onclick="show('profile')">👤<br>Profile</div>
 </div>
 
-</div>
-
-<!-- chatbot-->
-
-<!-- CHATBOT BUTTON -->
-<div id="chatbotBtn" onclick="toggleChatbot()">💬</div>
-
-<!-- CHATBOT POPUP -->
-<div id="chatbotPopup">
-
-  <div class="chat-header">
-    Eco Chatbot 🌱
-    <span onclick="toggleChatbot()" style="cursor:pointer;">✖</span>
-  </div>
-
-  <div class="chat-box" id="chatBox"></div>
-
-  <div class="input-area">
-    <input type="file" id="fileInput" accept="image/*">
-    <button onclick="sendFile()">Upload</button>
-  </div>
-
-</div>
-
-<!--javascript-->
 <script>
-let monster = 100;
-let credits = 0;
-let reports = 0;
 
-// NEW
-let treePoints = 0;
-let cleanPoints = 0;
-let totalScore = 0;
-let metroCredits = 0;   // NEW
-function previewImage(event){
-    const reader = new FileReader();
-    reader.onload = function(){
-        const output = document.getElementById('preview');
-        output.src = reader.result;
-        output.style.display = 'block';
-    }
-    reader.readAsDataURL(event.target.files[0]);
+// AI
+let model;
+mobilenet.load().then(m=>model=m);
+
+// preview
+imageInput.onchange=()=>{
+preview.src=URL.createObjectURL(imageInput.files[0]);
+preview.style.display="block";
+};
+
+// signup
+function signup(){
+let users=JSON.parse(localStorage.getItem("users"))||[];
+
+let user={
+name:name.value.trim(),
+email:email.value.trim().toLowerCase(),
+password:password.value.trim(),
+points:0,reports:0
+};
+
+if(!user.name||!user.email||!user.password){
+alert("Fill all fields");return;
 }
 
-function reportPollution(){
-const fileInput = document.querySelector('.file-input');
-    const resultBox = document.getElementById("result");
-
-    if(fileInput.files.length === 0){
-        resultBox.style.display = "block";
-        resultBox.innerHTML = "❌ Please upload an image first!";
-        return;
-    }
-
-    resultBox.style.display = "block";
-    resultBox.innerHTML = "AI is verifying the image...";
-
-    const fileName = fileInput.files[0].name.toLowerCase().trim();
-
-    const pollutionKeywords = ["pollution","garbage","waste","smoke","dirty"];
-    const treeKeywords = ["tree","plant","plantation","sapling","green"];
-    const cleaningKeywords = ["clean","cleaning","washing","sweeping","swachh"];
-
-    setTimeout(()=>{
-
-        let reward = 0;
-        let message = "";
-
-        if (pollutionKeywords.some(word => fileName.includes(word))) {
-            reward = 4;
-            message = "🗑️ Garbage Pollution Reduced!";
-        } 
-        else if (treeKeywords.some(word => fileName.includes(word))) {
-            reward = 2;
-            treePoints += 1;
-            message = "🌱 Tree Plantation Detected!";
-        } 
-        else if (cleaningKeywords.some(word => fileName.includes(word))) {
-            reward = 5;
-            cleanPoints += 1;
-            message = "🧹 Cleanliness Activity Detected!";
-        } 
-        else {
-            reward = 0;
-            message = "❌ No valid environmental activity detected!";
-        }
-
-        if(reward > 0){
-            monster -= 10;
-            credits += reward;
-            reports += 1;
-            totalScore += reward;
-
-            document.getElementById("monsterBar").style.width = monster + "%";
-        }
-
-        // ✅ MOVE METRO CALCULATION HERE
-        metroCredits = Math.floor(totalScore / 10);
-
-        // ✅ UPDATE UI
-        resultBox.innerHTML = `
-            ${message}<br>
-            Reward Earned: ${reward} points
-        `;
-
-        // ✅ UPDATE EVERYTHING
-        updateProfile();
-        updateLeaderboard();
-        updateRewards();
-
-    },1500);
-
-    // Convert points → metro credits
-let earnedMetro = Math.floor(totalScore / 10);
-
-// Only update if increased
-if(earnedMetro > metroCredits){
-    metroCredits = earnedMetro;
-}
+if(users.find(u=>u.email===user.email)){
+alert("User exists");return;
 }
 
-
-function showScreen(screen){
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(screen).classList.add('active');
+users.push(user);
+localStorage.setItem("users",JSON.stringify(users));
+alert("Account created");
 }
 
-function updateProfile(){
-    document.getElementById("p_reports").innerText = reports;
-    document.getElementById("p_trees").innerText = treePoints;
-    document.getElementById("p_clean").innerText = cleanPoints;
-    document.getElementById("p_rewards").innerText = credits;
+// login
+function loginUser(){
+let users=JSON.parse(localStorage.getItem("users"))||[];
+
+let user=users.find(u=>u.email===email.value.trim().toLowerCase());
+
+if(!user){alert("No user");return;}
+if(user.password!==password.value.trim()){alert("Wrong password");return;}
+
+localStorage.setItem("login",user.email);
+loadApp();
 }
 
-function updateRewards(){
-    document.getElementById("r_credits").innerText = credits;
-    document.getElementById("r_tree").innerText = treePoints;
-    document.getElementById("r_clean").innerText = cleanPoints;
-
-    document.getElementById("r_metro").innerText = metroCredits; // 🔥 NEW
+// get user
+function getUser(){
+let users=JSON.parse(localStorage.getItem("users"));
+return users.find(u=>u.email===localStorage.getItem("login"));
 }
 
-function updateLeaderboard(){
-    document.getElementById("yourScore").innerText = totalScore;
+// save user
+function saveUser(u){
+let users=JSON.parse(localStorage.getItem("users"));
+users=users.map(x=>x.email===u.email?u:x);
+localStorage.setItem("users",JSON.stringify(users));
 }
 
-updateProfile();
-updateLeaderboard();
-updateRewards();   // 🔥 THIS WAS MISSING
-
-function showScreen(screen){
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(screen).classList.add('active');
-
-    // Always refresh UI
-    updateProfile();
-    updateLeaderboard();
-    updateRewards();
+// level
+function getLevel(p){
+if(p>100)return"Eco Hero";
+if(p>50)return"Warrior";
+if(p>20)return"Cleaner";
+return"Beginner";
 }
 
-// Toggle chatbot
-function toggleChatbot(){
-    const popup = document.getElementById("chatbotPopup");
-    popup.style.display = popup.style.display === "flex" ? "none" : "flex";
+// badge
+function getBadge(p){
+if(p>100)return"🏆";
+if(p>50)return"🥈";
+if(p>20)return"🥉";
+return"🎖";
 }
 
-// Chat system
-const chatBox = document.getElementById("chatBox");
-let totalPoints = 0;
+// load app
+function loadApp(){
+show("home");
+nav.style.display="flex";
 
-// Initial message
-setTimeout(()=>{
-    addBotMessage("Hello! 🌱 Upload a waste item image and earn points!");
-},500);
+let u=getUser();
 
-// Add messages
-function addUserMessage(text){
-    const msg = document.createElement("div");
-    msg.className = "message user";
-    msg.innerText = text;
-    chatBox.appendChild(msg);
-    chatBox.scrollTop = chatBox.scrollHeight;
+userName.innerText="Welcome "+u.name;
+points.innerText=u.points;
+metro.innerText=Math.floor(u.points/10);
+badge.innerText=getBadge(u.points);
+
+level.innerText=getLevel(u.points);
+
+p_name.innerText=u.name;
+p_reports.innerText=u.reports;
+p_points.innerText=u.points;
+p_level.innerText=getLevel(u.points);
+
+loadLeaderboard();
 }
 
-function addBotMessage(text){
-    const msg = document.createElement("div");
-    msg.className = "message bot";
-    msg.innerText = text;
-    chatBox.appendChild(msg);
-    chatBox.scrollTop = chatBox.scrollHeight;
+// leaderboard
+function loadLeaderboard(){
+let users=JSON.parse(localStorage.getItem("users"))||[];
+users.sort((a,b)=>b.points-a.points);
+
+leaderList.innerHTML=users.map((u,i)=>
+`${i+1}. ${u.name} - ${u.points}`
+).join("<br>");
 }
 
-// Upload handling
-function sendFile(){
-    const fileInput = document.getElementById("fileInput");
-    const file = fileInput.files[0];
-
-    if(!file){
-        alert("Upload a file!");
-        return;
-    }
-
-    addUserMessage("Uploaded: " + file.name);
-
-    setTimeout(()=>{
-        const result = classifyWaste(file.name.toLowerCase());
-
-        addBotMessage(
-            result.message +
-            "\n✅ Points: " + result.points +
-            "\n💰 Total: " + totalPoints
-        );
-    },1000);
+// show
+function show(id){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
 }
 
-// Classification logic
-function classifyWaste(filename){
-    const recyclable = ["plastic","bottle","can","metal","glass","paper"];
-    const biodegradable = ["banana","peel","vegetable","fruit","leaves"];
-    const nonRecyclable = ["battery","electronics","diaper"];
+// AI analyze
+async function analyze(){
+if(!model){result.innerText="Loading AI";return;}
 
-    for(let item of recyclable){
-        if(filename.includes(item)){
-            totalPoints += 10;
-            return {points:10, message:"Recyclable ♻️"};
-        }
-    }
+const preds=await model.classify(preview);
+const labels=preds.map(p=>p.className.toLowerCase()).join(" ");
 
-    for(let item of biodegradable){
-        if(filename.includes(item)){
-            totalPoints += 5;
-            return {points:5, message:"Biodegradable 🍃"};
-        }
-    }
+let reward=2;
 
-    for(let item of nonRecyclable){
-        if(filename.includes(item)){
-            return {points:0, message:"Non-Recyclable ❌"};
-        }
-    }
+if(/plant|tree|leaf|flower/.test(labels)) reward=6;
+else if(/clean|broom|mop/.test(labels)) reward=8;
+else if(/trash|garbage|waste/.test(labels)) reward=10;
 
-    return {points:0, message:"Unknown ❓"};
+let u=getUser();
+u.points+=reward;
+u.reports+=1;
+saveUser(u);
+
+result.innerHTML=`Reward: ${reward}`;
+loadApp();
 }
+
+// logout
+function logout(){
+localStorage.removeItem("login");
+location.reload();
+}
+
+// switch
+function switchAccount(){
+localStorage.removeItem("login");
+show("login");
+nav.style.display="none";
+}
+
+// auto login
+window.onload=()=>{
+if(localStorage.getItem("login")) loadApp();
+}
+
 </script>
 
 </body>
